@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>My System Dashboard</title>
+
+    <!-- App Web App Meta Tags -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#o000000">
+
+    <link rel="icon" type="image/png" href="2.png">
+    <link rel="apple-touch-icon" href="2.png">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#14b8a6',
+                    },
+                    fontFamily: {
+                        sans: ['-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'sans-serif'],
+                    },
+                    animation: {
+                        blob: "blob 7s infinite",
+                    },
+                    keyframes: {
+                        blob: {
+                            "0%": { transform: "translate(0px, 0px) scale(1)" },
+                            "33%": { transform: "translate(30px, -50px) scale(1.1)" },
+                            "66%": { transform: "translate(-20px, 20px) scale(0.9)" },
+                            "100%": { transform: "translate(0px, 0px) scale(1)" }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <style>
+        body {
+            /* Let the background layer handle colors */
+            background-color: transparent;
+            color: #1f2937;
+            /* light mode default text */
+            padding-bottom: env(safe-area-inset-bottom);
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            overscroll-behavior-y: none;
+        }
+
+        .dark body {
+            color: white;
+        }
+
+        /* Ambient animated background */
+        .ambient-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: -1;
+            transition: background 0.6s ease;
+        }
+
+        /* Glassmorphism Styles */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            border-radius: 28px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.05);
+            transition: all 0.4s ease;
+        }
+
+        .dark .glass-panel {
+            background: rgba(20, 20, 25, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border-top: 1px solid rgba(255, 255, 255, 0.6);
+            transition: all 0.4s ease;
+        }
+
+        .dark .glass-nav {
+            background: rgba(15, 15, 20, 0.7);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .glass-btn {
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .dark .glass-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .balance-gradient {
+            background: linear-gradient(135deg, rgba(10, 132, 255, 0.9), rgba(0, 85, 179, 0.9));
+            color: white;
+        }
+
+        /* Hide scrollbar */
+        ::-webkit-scrollbar {
+            display: none;
+        }
+
+        .spinner {
+            border: 3px solid rgba(10, 132, 255, 0.2);
+            border-radius: 50%;
+            border-top: 3px solid #0A84FF;
+            width: 36px;
+            height: 36px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .view-section {
+            display: none;
+            opacity: 0;
+            transform: scale(0.97) translateY(10px);
+            transition: all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .view-section.active {
+            display: block;
+            opacity: 1;
+            transform: scale(1) translateY(0);
+        }
+
+        .nav-item {
+            transition: all 0.2s ease;
+            color: #6b7280;
+            /* light mode inactive */
+        }
+
+        .dark .nav-item {
+            color: #9ca3af;
+            /* dark mode inactive */
+        }
+
+        .nav-item.active {
+            color: #0A84FF !important;
+            transform: scale(1.05);
+        }
+
+        .nav-item.active>i {
+            font-weight: bold;
+        }
+
+        /* Utility delay classes */
+        .delay-100 {
+            animation-delay: 100ms;
+        }
+
+        .delay-200 {
+            animation-delay: 200ms;
+        }
+
+        .delay-300 {
+            animation-delay: 300ms;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) forwards !important;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* For animated blobs behind */
+        .animation-delay-2000 {
+            animation-delay: 2s;
+        }
+
+        .animation-delay-4000 {
+            animation-delay: 4s;
+        }
+
+        /* Pull to Refresh Indicator */
+        #pull-indicator {
+            position: fixed;
+            top: -60px;
+            left: 0;
+            right: 0;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            transition: transform 0.2s ease;
+            pointer-events: none;
+        }
+
+        .pull-spinner {
+            width: 30px;
+            height: 30px;
+            border: 3px solid rgba(10, 132, 255, 0.2);
+            border-top-color: #0A84FF;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+    </style>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body class="antialiased min-h-screen flex flex-col pt-[env(safe-area-inset-top)] overscroll-none">
+
+    <!-- Pull to Refresh UI -->
+    <div id="pull-indicator">
+        <div class="pull-spinner"></div>
+    </div>
+
+    <!-- 1. Ambient Background Layer -->
+    <div
+        class="ambient-bg bg-gradient-to-br from-indigo-50 via-white to-pink-50 dark:from-[#0a0f1c] dark:via-[#050505] dark:to-[#1a0b1c]">
+        <!-- Animated Blobs (Glassmorphism effect) -->
+        <div
+            class="absolute top-0 -left-10 w-72 h-72 bg-purple-300 dark:bg-purple-600 rounded-full mix-blend-multiply dark:mix-blend-screen filter blur-[100px] opacity-60 animate-blob">
+        </div>
+        <div
+            class="absolute top-20 -right-10 w-72 h-72 bg-teal-200 dark:bg-teal-600 rounded-full mix-blend-multiply dark:mix-blend-screen filter blur-[100px] opacity-60 animate-blob animation-delay-2000">
+        </div>
+        <div
+            class="absolute -bottom-32 left-20 w-80 h-80 bg-pink-300 dark:bg-rose-700 rounded-full mix-blend-multiply dark:mix-blend-screen filter blur-[100px] opacity-60 animate-blob animation-delay-4000">
+        </div>
+    </div>
+
+    <!-- 2. Loader -->
+    <div id="loader"
+        class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-white/50 dark:bg-black/80 backdrop-blur-xl transition-opacity duration-300">
+        <div class="spinner mb-4"></div>
+        <p class="text-[15px] text-gray-700 dark:text-gray-300 font-medium">Syncing UI...</p>
+    </div>
+
+    <!-- 2.5 Auth Screen (Face ID Lock) -->
+    <div id="auth-screen"
+        class="fixed inset-0 z-[100] bg-white dark:bg-[#0a0f1c] flex flex-col items-center justify-center transition-opacity duration-500">
+        <!-- Subtle background decoration -->
+        <div class="absolute top-0 left-0 w-full h-full overflow-hidden -z-10 pointer-events-none">
+            <div class="absolute top-[-10%] right-[-10%] w-64 h-64 bg-blue-500/10 rounded-full blur-[80px] animate-pulse"></div>
+            <div class="absolute bottom-[-10%] left-[-10%] w-72 h-72 bg-purple-500/10 rounded-full blur-[80px] animate-pulse animation-delay-2000"></div>
+        </div>
+
+        <div id="auth-content" class="text-center flex flex-col items-center justify-center w-full px-8">
+            <!-- User Logo Circle -->
+            <div
+                class="w-28 h-28 rounded-full bg-white dark:bg-gray-800 flex items-center justify-center mb-6 shadow-[0_20px_50px_rgba(0,0,0,0.1)] dark:shadow-[0_25px_60px_rgba(0,0,0,0.6)] border-[5px] border-white dark:border-[#1e293b] p-1 overflow-hidden ring-4 ring-blue-500/10 transition-transform duration-500 hover:scale-105 active:scale-95 shadow-xl">
+                <img src="2.png" alt="Lagee" class="w-full h-full object-cover rounded-full">
+            </div>
+
+            <h1 class="text-3xl font-black text-gray-900 dark:text-white mb-1 tracking-tight">Hi Lagee</h1>
+            <h2 class="text-[17px] font-bold text-gray-700 dark:text-gray-300 mb-1 tracking-tight" id="auth-title">
+                Checking Security</h2>
+            <p class="text-gray-400 dark:text-gray-500 mb-12 text-xs font-semibold uppercase tracking-widest" id="auth-subtitle">
+                Securing your financial data</p>
+
+            <button id="auth-button"
+                class="hidden w-full max-w-[250px] bg-gradient-to-r from-blue-500 to-blue-600 text-white px-8 py-3.5 rounded-2xl font-bold shadow-lg shadow-blue-500/30 active:scale-95 transition-all text-[16px] items-center justify-center gap-2">
+                <i class="ph ph-scan text-xl"></i>
+                <span>Unlock Dashboard</span>
+            </button>
+
+            <button id="setup-auth-button"
+                class="hidden w-full max-w-[250px] bg-gradient-to-r from-emerald-500 to-teal-500 text-white px-8 py-3.5 rounded-2xl font-bold shadow-lg shadow-emerald-500/30 active:scale-95 transition-all text-[16px] items-center justify-center gap-2">
+                <i class="ph ph-lock-key text-xl"></i>
+                <span>Setup Face ID</span>
+            </button>
+
+            <!-- Reset lock data if stuck -->
+            <button id="auth-reset-btn"
+                class="hidden mt-8 text-gray-400 dark:text-gray-600 text-[13px] underline active:text-gray-800 dark:active:text-gray-300">
+                Having trouble? Reset Lock
+            </button>
+
+            <button id="auth-skip-btn"
+                class="hidden mt-6 text-gray-400 dark:text-gray-500 text-[14px] font-medium active:text-gray-600 dark:active:text-gray-300 transition-colors">
+                Skip for now
+            </button>
+        </div>
+    </div>
+
+    <!-- 3. Main Interface -->
+    <main class="flex-1 overflow-y-auto px-5 pt-6 pb-28 relative z-10 w-full max-w-md mx-auto">
+
+        <!-- Header -->
+        <header class="flex justify-between items-center mb-6">
+            <div class="flex items-center gap-3">
+                <div
+                    class="w-12 h-12 rounded-full overflow-hidden border-[1px] border-white/50 dark:border-gray-700 shadow-md">
+                    <img src="2.png" alt="Logo" class="w-full h-full object-cover">
+                </div>
+                <div>
+                    <h1 class="text-[22px] font-extrabold tracking-tight text-gray-900 dark:text-white">FinTrack</h1>
+                    <p id="ui-last-updated" class="text-[12px] text-gray-500 dark:text-gray-400 font-medium">Live Sync
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex gap-2">
+                <!-- Notification Permission Button -->
+                <button id="enable-notif-btn"
+                    class="glass-btn w-10 h-10 rounded-full flex items-center justify-center text-gray-800 dark:text-gray-200 active:scale-95 transition-transform">
+                    <i class="ph ph-bell text-[20px]"></i>
+                </button>
+                <!-- Theme Toggle Button -->
+                <button id="theme-toggle"
+                    class="glass-btn w-10 h-10 rounded-full flex items-center justify-center text-gray-800 dark:text-gray-200 active:scale-95 transition-transform">
+                    <i class="ph ph-moon text-[20px] dark:hidden block"></i>
+                    <i class="ph ph-sun text-[20px] hidden dark:block text-yellow-400"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- VIEW 1: DASHBOARD -->
+        <section id="view-dashboard" class="view-section active">
+            <!-- Glass Balance Card -->
+            <div class="glass-panel balance-gradient p-6 mb-5 relative overflow-hidden fade-in">
+                <!-- Watermark -->
+                <i class="ph ph-wallet absolute right-[-15px] bottom-[-25px] text-[160px] opacity-[0.15]"></i>
+                <p
+                    class="text-white/90 text-[13px] font-semibold mb-1 uppercase tracking-widest leading-none drop-shadow-sm">
+                    Net Balance</p>
+                <div class="flex items-end gap-1 mb-1 relative z-10">
+                    <span class="text-white text-xl font-medium mb-1 drop-shadow-sm">Rs.</span>
+                    <h2 id="ui-net-balance" class="text-5xl font-extrabold tracking-tight drop-shadow-md">0.00</h2>
+                </div>
+                <div class="mt-8 flex justify-between items-center relative z-10 text-white/80 text-xs font-medium">
+                    <span class="bg-white/20 px-3 py-1 rounded-full backdrop-blur-md">Lagee Garan</span>
+                    <span class="bg-white/20 px-3 py-1 rounded-full backdrop-blur-md border border-white/10"><i
+                            class="ph ph-shield-check mr-1"></i>Secure</span>
+                </div>
+            </div>
+
+            <!-- Income & Expense Row -->
+            <div class="grid grid-cols-2 gap-4 mb-6 fade-in delay-100">
+                <div class="glass-panel p-5 relative overflow-hidden">
+                    <div class="w-10 h-10 rounded-[14px] bg-[#30D158]/20 flex items-center justify-center mb-3">
+                        <i class="ph ph-trend-up text-[#30D158] text-xl font-bold"></i>
+                    </div>
+                    <p class="text-gray-500 dark:text-gray-400 text-[11px] font-bold uppercase tracking-wider mb-0.5">
+                        Total Income</p>
+                    <h3 id="ui-total-income"
+                        class="text-xl font-bold text-gray-900 dark:text-white tracking-tight leading-none">Rs. 0.00
+                    </h3>
+                </div>
+
+                <div class="glass-panel p-5 relative overflow-hidden">
+                    <div class="w-10 h-10 rounded-[14px] bg-[#FF453A]/20 flex items-center justify-center mb-3">
+                        <i class="ph ph-trend-down text-[#FF453A] text-xl font-bold"></i>
+                    </div>
+                    <p class="text-gray-500 dark:text-gray-400 text-[11px] font-bold uppercase tracking-wider mb-0.5">
+                        Total Expense</p>
+                    <h3 id="ui-total-expense"
+                        class="text-xl font-bold text-gray-900 dark:text-white tracking-tight leading-none">Rs. 0.00
+                    </h3>
+                </div>
+            </div>
+
+            <!-- Monthly Overview Section -->
+            <div class="glass-panel p-6 mb-8 fade-in delay-200">
+                <div class="flex justify-between items-center mb-5">
+                    <h3 class="text-gray-900 dark:text-white font-bold text-lg">Monthly Overview</h3>
+                    <input type="month" id="dashboard-month-filter"
+                        class="bg-black/5 dark:bg-white/10 text-gray-900 dark:text-white font-medium px-3 py-1.5 rounded-xl border border-black/10 dark:border-white/20 text-xs outline-none shadow-sm focus:ring-2 focus:ring-blue-500">
+                </div>
+                
+                <div class="space-y-4">
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-500 dark:text-gray-400 font-medium">Income</span>
+                        <span id="ui-monthly-income" class="text-[17px] font-bold text-[#30D158]">Rs. 0.00</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-500 dark:text-gray-400 font-medium">Expense</span>
+                        <span id="ui-monthly-expense" class="text-[17px] font-bold text-[#FF453A]">Rs. 0.00</span>
+                    </div>
+                    <div class="pt-3 border-t border-black/5 dark:border-white/10 flex justify-between items-center">
+                        <span class="text-[15px] text-gray-900 dark:text-white font-bold">Monthly Balance</span>
+                        <span id="ui-monthly-balance" class="text-xl font-extrabold text-blue-500">Rs. 0.00</span>
+                    </div>
+                </div>
+            </div>
+
+            <p
+                class="text-center text-[10px] text-gray-400 dark:text-gray-600 font-medium uppercase tracking-widest mt-10 fade-in delay-200">
+                &copy; <span id="year"></span> Developed by Lagee Garan</p>
+        </section>
+
+        <!-- VIEW 2: ADMIN TRANSACTIONS -->
+        <section id="view-admin" class="view-section">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-[24px] font-bold tracking-tight text-gray-900 dark:text-white">Admin Entries</h2>
+                <input type="month" id="admin-month-filter"
+                    class="w-[130px] bg-black/5 dark:bg-white/10 text-gray-900 dark:text-white font-medium px-3 py-1.5 rounded-xl border border-black/10 dark:border-white/20 text-sm outline-none shadow-sm focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div class="glass-panel overflow-hidden p-1">
+                <ul id="admin-tx-list" class="divide-y divide-black/5 dark:divide-white/10">
+                    <div class="py-12 text-center text-gray-500 text-[15px]">Syncing Data...</div>
+                </ul>
+            </div>
+        </section>
+
+        <!-- VIEW 3: BILLING TRANSACTIONS -->
+        <section id="view-billing" class="view-section">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-[24px] font-bold tracking-tight text-gray-900 dark:text-white">System Invoices</h2>
+                <input type="month" id="billing-month-filter"
+                    class="w-[130px] bg-black/5 dark:bg-white/10 text-gray-900 dark:text-white font-medium px-3 py-1.5 rounded-xl border border-black/10 dark:border-white/20 text-sm outline-none shadow-sm focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div class="glass-panel overflow-hidden p-1">
+                <ul id="billing-tx-list" class="divide-y divide-black/5 dark:divide-white/10">
+                    <div class="py-12 text-center text-gray-500 text-[15px]">Syncing Data...</div>
+                </ul>
+            </div>
+        </section>
+
+        <!-- VIEW 4: CHARTS -->
+        <section id="view-charts" class="view-section">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-[24px] font-bold tracking-tight text-gray-900 dark:text-white">Analytics</h2>
+                <input type="month" id="chart-month-filter"
+                    class="w-[130px] bg-black/5 dark:bg-white/10 text-gray-900 dark:text-white font-medium px-3 py-1.5 rounded-xl border border-black/10 dark:border-white/20 text-sm outline-none shadow-sm focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div class="glass-panel overflow-hidden p-4 relative" style="height: 350px;">
+                <canvas id="incomeExpenseChart"></canvas>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 4. iOS Glass Bottom Navigation Bar -->
+    <nav
+        class="glass-nav fixed bottom-0 left-0 right-0 z-40 w-full pt-3 pb-[calc(env(safe-area-inset-bottom)+12px)] px-2 block">
+        <div class="flex justify-around items-center max-w-sm mx-auto">
+            <button onclick="switchTab('dashboard')" id="tab-dashboard"
+                class="nav-item active flex flex-col items-center gap-1 w-20">
+                <div class="relative">
+                    <i class="ph ph-house text-[24px]"></i>
+                </div>
+                <span class="text-[10px] font-semibold">Home</span>
+            </button>
+            <button onclick="switchTab('admin')" id="tab-admin" class="nav-item flex flex-col items-center gap-1 w-20">
+                <i class="ph ph-clipboard-text text-[24px]"></i>
+                <span class="text-[10px] font-semibold leading-tight text-center">Admin Tx</span>
+            </button>
+            <button onclick="switchTab('billing')" id="tab-billing"
+                class="nav-item flex flex-col items-center gap-1 w-20">
+                <i class="ph ph-receipt text-[24px]"></i>
+                <span class="text-[10px] font-semibold leading-tight text-center">Billing Tx</span>
+            </button>
+            <button onclick="switchTab('charts')" id="tab-charts"
+                class="nav-item flex flex-col items-center gap-1 w-20">
+                <i class="ph ph-chart-line-up text-[24px]"></i>
+                <span class="text-[10px] font-semibold leading-tight text-center">Analytics</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Notifications Modal -->
+    <div id="notif-modal" class="fixed inset-0 z-[100] bg-black/60 dark:bg-black/80 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300">
+        <div class="absolute bottom-0 left-0 right-0 max-h-[85vh] bg-white dark:bg-[#0a0f1c] rounded-t-3xl shadow-2xl transform translate-y-full transition-transform duration-400 ease-out flex flex-col" id="notif-modal-content">
+            <!-- Handle -->
+            <div class="w-full flex justify-center py-3" id="notif-close-handle">
+                <div class="w-12 h-1.5 bg-gray-300 dark:bg-gray-700 rounded-full"></div>
+            </div>
+            
+            <div class="px-6 pb-4 flex justify-between items-center border-b border-gray-100 dark:border-gray-800">
+                <h2 class="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                    <i class="ph ph-bell-ringing text-blue-500"></i> Notifications
+                </h2>
+                <button id="clear-notifs-btn" class="text-xs bg-red-50 text-red-500 dark:bg-red-500/10 font-bold px-3 py-1.5 rounded-lg active:scale-95 transition-transform">Clear All</button>
+            </div>
+            
+            <div class="p-4 mx-6 mt-4 rounded-xl flex items-center justify-between mb-2 bg-gradient-to-r from-blue-500/10 to-blue-500/5 dark:from-blue-500/20 dark:to-transparent border border-blue-500/20">
+                <div class="text-sm">
+                    <span class="font-bold text-gray-800 dark:text-gray-200 block">Lockscreen Alerts</span>
+                    <span class="text-[11px] text-gray-500 font-medium">Enable native OS notifications</span>
+                </div>
+                <button id="os-notif-btn" class="bg-blue-500 text-white text-xs font-bold px-4 py-2 rounded-lg shadow-sm active:scale-95 transition-all">Enable</button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto px-6 py-4 space-y-3 custom-scrollbar min-h-[300px]" id="notif-list">
+                <!-- Notifications get injected here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Logic Script -->
+    <script>
+        // --- Notifications Setup & History ---
+        const NOTIF_CACHE_KEY = 'fintrack_saved_notifs';
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').catch(err => console.log('SW registration failed:', err));
+        }
+
+        const renderNotifs = () => {
+            const list = document.getElementById('notif-list');
+            if(!list) return;
+            const notifs = JSON.parse(localStorage.getItem(NOTIF_CACHE_KEY) || '[]');
+            if (notifs.length === 0) {
+                list.innerHTML = `<div class="py-10 text-center text-gray-400 dark:text-gray-500 flex flex-col items-center"><i class="ph ph-bell-slash text-4xl mb-2 opacity-30"></i><p class="text-[13px] font-medium">No notifications yet.</p></div>`;
+                return;
+            }
+            
+            list.innerHTML = notifs.map(n => {
+                const timeStr = new Date(n.date).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                const dateStr = new Date(n.date).toLocaleDateString([], {month:'short', day:'numeric'});
+                const isCredit = n.title.includes('CREDIT') || n.title.includes('INCOME') || n.title.includes('Added');
+                const isDebit = n.title.includes('DEBIT') || n.title.includes('EXPENSE') || n.title.includes('Logged');
+                const isInvoice = n.title.includes('INVOICE') || n.title.includes('Billed');
+                
+                let icon = 'ph-bell';
+                let color = 'text-blue-500';
+                let bg = 'bg-blue-100 dark:bg-blue-500/20';
+                
+                if (isCredit) { icon = 'ph-arrow-down-left'; color = 'text-[#30D158]'; bg = 'bg-[#30D158]/20'; }
+                else if (isDebit) { icon = 'ph-arrow-up-right'; color = 'text-[#FF453A]'; bg = 'bg-[#FF453A]/20'; }
+                else if (isInvoice) { icon = 'ph-receipt'; color = 'text-purple-500'; bg = 'bg-purple-100 dark:bg-purple-500/20'; }
+                
+                return `
+                <div class="bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-white/10 p-3.5 rounded-2xl flex gap-3 relative overflow-hidden">
+                    <div class="w-10 h-10 rounded-xl ${bg} flex items-center justify-center shrink-0">
+                        <i class="ph ${icon} ${color} text-xl font-bold"></i>
+                    </div>
+                    <div class="flex-1 min-w-0 pr-12">
+                        <h4 class="font-bold text-[14px] text-gray-900 dark:text-white leading-tight mb-0.5 truncate">${n.title}</h4>
+                        <p class="text-[12px] font-medium text-gray-500 dark:text-gray-400 leading-snug whitespace-pre-line">${n.body}</p>
+                    </div>
+                    <div class="absolute top-3.5 right-3.5 text-[10px] font-bold text-gray-400 text-right">
+                        ${dateStr}<br>${timeStr}
+                    </div>
+                </div>
+                `;
+            }).join('');
+        };
+
+        const saveNotification = (title, body) => {
+            const notifs = JSON.parse(localStorage.getItem(NOTIF_CACHE_KEY) || '[]');
+            notifs.unshift({ title, body, date: new Date().toISOString(), id: Date.now() });
+            if (notifs.length > 50) notifs.pop(); // keep last 50
+            localStorage.setItem(NOTIF_CACHE_KEY, JSON.stringify(notifs));
+            renderNotifs();
+        };
+
+        window.sendMobileNotification = (title, body) => {
+            saveNotification(title, body);
+
+            // Trigger Native OS Notification if granted
+            if ("Notification" in window && Notification.permission === "granted") {
+                if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+                    navigator.serviceWorker.ready.then(reg => {
+                        reg.showNotification(title, { body: body, icon: 'Logo.jpg', vibrate: [200, 100, 200] });
+                    }).catch(() => { new Notification(title, { body: body, icon: 'Logo.jpg' }); });
+                } else {
+                    new Notification(title, { body: body, icon: 'Logo.jpg' });
+                }
+            }
+        };
+
+        // --- Notifications Modal Logic ---
+        const notifModal = document.getElementById('notif-modal');
+        const notifModalContent = document.getElementById('notif-modal-content');
+        
+        const closeNotifModal = () => {
+            notifModalContent.style.transform = 'translateY(100%)';
+            notifModal.style.opacity = '0';
+            setTimeout(() => notifModal.style.pointerEvents = 'none', 300);
+        };
+
+        // Update OS Notif Settings visual state
+        const updateOsNotifState = () => {
+            const btn = document.getElementById('os-notif-btn');
+            if (!("Notification" in window)) {
+                btn.innerText = "Unsupported";
+                btn.className = "bg-gray-300 text-gray-500 text-xs font-bold px-4 py-2 rounded-lg";
+                btn.disabled = true;
+                return;
+            }
+            if (Notification.permission === "granted") {
+                btn.innerText = "Active ✓";
+                btn.className = "bg-[#30D158] text-white text-xs font-bold px-4 py-2 rounded-lg shadow-sm";
+                btn.disabled = true;
+            } else if (Notification.permission === "denied") {
+                btn.innerText = "Blocked";
+                btn.className = "bg-[#FF453A] text-white text-xs font-bold px-4 py-2 rounded-lg";
+                btn.disabled = true;
+            } else {
+                btn.innerText = "Enable";
+                btn.className = "bg-blue-500 text-white text-xs font-bold px-4 py-2 rounded-lg shadow-sm active:scale-95 transition-all";
+                btn.disabled = false;
+            }
+        };
+
+        document.getElementById('os-notif-btn').addEventListener('click', () => {
+            if ("Notification" in window && Notification.permission !== "granted" && Notification.permission !== "denied") {
+                Notification.requestPermission().then(p => updateOsNotifState());
+            }
+        });
+
+        document.getElementById('enable-notif-btn').addEventListener('click', () => {
+            if (navigator.vibrate) navigator.vibrate(10);
+            renderNotifs();
+            updateOsNotifState();
+            notifModal.style.pointerEvents = 'auto';
+            notifModal.style.opacity = '1';
+            setTimeout(() => notifModalContent.style.transform = 'translateY(0)', 10);
+        });
+
+        document.getElementById('notif-close-handle').addEventListener('click', closeNotifModal);
+        notifModal.addEventListener('click', (e) => {
+            if(e.target === notifModal) closeNotifModal();
+        });
+
+        document.getElementById('clear-notifs-btn').addEventListener('click', () => {
+            if (confirm('Clear all notification history?')) {
+                localStorage.removeItem(NOTIF_CACHE_KEY);
+                renderNotifs();
+            }
+        });
+
+        // --- Biometrics & Lock Screen Logic ---
+        const authScreen = document.getElementById('auth-screen');
+        const authButton = document.getElementById('auth-button');
+        const setupAuthButton = document.getElementById('setup-auth-button');
+        const authTitle = document.getElementById('auth-title');
+        const authSubtitle = document.getElementById('auth-subtitle');
+        const authSkipBtn = document.getElementById('auth-skip-btn');
+        const authResetBtn = document.getElementById('auth-reset-btn');
+
+        // Utility to base64url encode/decode
+        const bufferToBase64url = (buffer) => {
+            const bytes = new Uint8Array(buffer);
+            let str = '';
+            for (let char of bytes) str += String.fromCharCode(char);
+            return btoa(str).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
+        };
+        const base64urlToBuffer = (base64url) => {
+            const padding = '='.repeat((4 - base64url.length % 4) % 4);
+            const base64 = (base64url + padding).replace(/\-/g, '+').replace(/_/g, '/');
+            const rawData = atob(base64);
+            const buffer = new Uint8Array(rawData.length);
+            for (let i = 0; i < rawData.length; ++i) buffer[i] = rawData.charCodeAt(i);
+            return buffer.buffer;
+        };
+
+        const isWebAuthnAvailable = window.PublicKeyCredential !== undefined &&
+            (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+        const storedCredential = localStorage.getItem('fintrack_biometric_id');
+
+        function unlockApp() {
+            authScreen.style.opacity = '0';
+            setTimeout(() => {
+                authScreen.style.display = 'none';
+            }, 500);
+        }
+
+        if (isWebAuthnAvailable) {
+            if (storedCredential) {
+                // Return user
+                authTitle.innerText = "FinTrack Locked";
+                authSubtitle.innerText = "Use Face ID or Touch ID to unlock";
+                authButton.classList.remove('hidden');
+                authButton.classList.add('flex');
+                authResetBtn.classList.remove('hidden');
+
+                // Try auto-authenticate immediately after a tiny delay for better success
+                setTimeout(() => authenticate(false), 500);
+
+                // If mobile Safari blocks it without user gesture, 
+                // any tap on the screen should trigger it automatically.
+                authScreen.addEventListener('click', (e) => {
+                    if (e.target.closest('#auth-reset-btn')) return;
+                    authenticate(true);
+                });
+            } else {
+                // Provide setup option
+                authTitle.innerText = "Secure Dashboard";
+                authSubtitle.innerText = "Add Face ID / Touch ID lock to protect your data.";
+                setupAuthButton.classList.remove('hidden');
+                setupAuthButton.classList.add('flex');
+                authSkipBtn.classList.remove('hidden');
+            }
+        } else {
+            // Not supported or not HTTPS, bypass lock
+            unlockApp();
+        }
+
+        async function setupBiometrics() {
+            try {
+                const challenge = new Uint8Array(32);
+                window.crypto.getRandomValues(challenge);
+                const userId = new Uint8Array(16);
+                window.crypto.getRandomValues(userId);
+
+                const options = {
+                    challenge,
+                    rp: { name: "FinTrack Dashboard", id: window.location.hostname || "localhost" },
+                    user: { id: userId, name: "admin_fintrack", displayName: "Lagee Garan" },
+                    pubKeyCredParams: [
+                        { alg: -7, type: "public-key" },  // ES256
+                        { alg: -257, type: "public-key" } // RS256
+                    ],
+                    authenticatorSelection: {
+                        authenticatorAttachment: "platform", // forces local biometric like FaceID
+                        userVerification: "required"
+                    },
+                    timeout: 60000,
+                    attestation: "none"
+                };
+
+                const credential = await navigator.credentials.create({ publicKey: options });
+                localStorage.setItem('fintrack_biometric_id', bufferToBase64url(credential.rawId));
+
+                // Success
+                authTitle.innerText = "Setup Complete!";
+                authSubtitle.innerText = "Your dashboard is now secured.";
+                setupAuthButton.classList.add('hidden');
+                authSkipBtn.classList.add('hidden');
+
+                setTimeout(unlockApp, 1000);
+            } catch (err) {
+                console.error(err);
+                alert("Setup Failed. Note: This feature requires a secure connection (HTTPS) and a supported device (e.g. iPhone with Face ID).");
+            }
+        }
+
+        let isAuthenticating = false;
+        async function authenticate(isUserGesture = false) {
+            if (isAuthenticating) return;
+            try {
+                const storedCredId = localStorage.getItem('fintrack_biometric_id');
+                if (!storedCredId) return;
+
+                isAuthenticating = true;
+                const challenge = new Uint8Array(32);
+                window.crypto.getRandomValues(challenge);
+
+                const options = {
+                    challenge,
+                    allowCredentials: [{
+                        id: base64urlToBuffer(storedCredId),
+                        type: 'public-key',
+                        transports: ['internal'],
+                    }],
+                    userVerification: "required",
+                    timeout: 60000,
+                };
+
+                await navigator.credentials.get({ publicKey: options });
+                unlockApp();
+            } catch (err) {
+                console.error(err);
+                isAuthenticating = false;
+
+                if (isUserGesture !== true && (err.name === 'NotAllowedError' || err.message.toLowerCase().includes('user activation'))) {
+                    authTitle.innerText = "FinTrack Locked";
+                    authSubtitle.innerText = "Tap anywhere to verify Face ID.";
+                    authButton.querySelector('span').innerText = "Tap to Unlock";
+                    return;
+                }
+
+                authTitle.innerText = "Authentication Failed";
+                authSubtitle.innerText = "Please try again to unlock.";
+                authButton.querySelector('span').innerText = "Try Again";
+            }
+        }
+
+        authButton.addEventListener('click', authenticate);
+        setupAuthButton.addEventListener('click', setupBiometrics);
+        authSkipBtn.addEventListener('click', unlockApp);
+        authResetBtn.addEventListener('click', () => {
+            if (confirm('Are you sure you want to reset the lock? You will need to set it up again.')) {
+                localStorage.removeItem('fintrack_biometric_id');
+                window.location.reload();
+            }
+        });
+
+        // --- End Biometrics Logic ---
+
+
+        document.getElementById('year').textContent = new Date().getFullYear();
+
+        // Theme Toggle Logic
+        const htmlObj = document.documentElement;
+        const themeBtn = document.getElementById('theme-toggle');
+
+        // --- Pull to Refresh Logic ---
+        let startY = 0;
+        let currentY = 0;
+        let isPulling = false;
+        const pullIndicator = document.getElementById('pull-indicator');
+
+        window.addEventListener('touchstart', (e) => {
+            if (window.scrollY === 0) {
+                startY = e.touches[0].pageY;
+                isPulling = true;
+            }
+        }, { passive: true });
+
+        window.addEventListener('touchmove', (e) => {
+            if (!isPulling) return;
+            currentY = e.touches[0].pageY;
+            const diff = currentY - startY;
+
+            if (diff > 0 && window.scrollY === 0) {
+                // Pulling down
+                const pullDistance = Math.min(diff * 0.4, 80); // dampened pull
+                pullIndicator.style.transform = `translateY(${pullDistance}px)`;
+                
+                if (diff > 150) {
+                    pullIndicator.querySelector('.pull-spinner').style.opacity = '1';
+                } else {
+                    pullIndicator.querySelector('.pull-spinner').style.opacity = '0.5';
+                }
+            }
+        }, { passive: true });
+
+        window.addEventListener('touchend', (e) => {
+            if (!isPulling) return;
+            const diff = currentY - startY;
+            isPulling = false;
+
+            if (diff > 150 && window.scrollY === 0) {
+                // Trigger Refresh
+                if (navigator.vibrate) navigator.vibrate(30);
+                pullIndicator.style.transform = `translateY(100px)`;
+                setTimeout(() => {
+                    window.location.reload();
+                }, 300);
+            } else {
+                // Reset
+                pullIndicator.style.transform = `translateY(0)`;
+            }
+            startY = 0;
+            currentY = 0;
+        });
+
+        // Check LocalStorage or default to dark
+        if (localStorage.getItem('mobile-theme') === 'light') {
+            htmlObj.classList.remove('dark');
+        } else {
+            htmlObj.classList.add('dark'); // dark is default
+        }
+
+        themeBtn.addEventListener('click', () => {
+            if (navigator.vibrate) navigator.vibrate(15);
+            htmlObj.classList.toggle('dark');
+            const isDark = htmlObj.classList.contains('dark');
+            localStorage.setItem('mobile-theme', isDark ? 'dark' : 'light');
+            
+            if (window.mobileChartInstance) {
+                const color = isDark ? '#fff' : '#000';
+                const tickColor = isDark ? '#aaa' : '#555';
+                const gridColor = isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)';
+                window.mobileChartInstance.options.plugins.legend.labels.color = color;
+                window.mobileChartInstance.options.scales.x.ticks.color = tickColor;
+                window.mobileChartInstance.options.scales.y.ticks.color = tickColor;
+                window.mobileChartInstance.options.scales.x.grid.color = gridColor;
+                window.mobileChartInstance.options.scales.y.grid.color = gridColor;
+                window.mobileChartInstance.update();
+            }
+        });
+
+        // Push Notification Permission Trigger
+        const enableNotifBtn = document.getElementById('enable-notif-btn');
+        enableNotifBtn.addEventListener('click', () => {
+            if (!("Notification" in window)) {
+                alert("Your browser does not support Native Lockscreen Notifications.");
+                return;
+            }
+            if (Notification.permission === "granted") {
+                alert("Notifications are already enabled!");
+            } else {
+                Notification.requestPermission().then(permission => {
+                    if (permission === "granted") {
+                        alert("Native Lockscreen Notifications Enabled Successfully! Keep the app running in the background to receive them.");
+                    } else {
+                        alert("Permission denied. You can't receive Lockscreen notifications.");
+                    }
+                });
+            }
+        });
+
+        // Tab Switching Logic
+        function switchTab(tabId) {
+            document.querySelectorAll('.view-section').forEach(el => {
+                el.classList.remove('active');
+            });
+            document.querySelectorAll('.nav-item').forEach(el => {
+                el.classList.remove('active');
+            });
+
+            const targetView = document.getElementById('view-' + tabId);
+            const targetTab = document.getElementById('tab-' + tabId);
+
+            targetView.classList.add('active');
+            targetTab.classList.add('active');
+
+            if (navigator.vibrate) navigator.vibrate(10);
+            document.querySelector('main').scrollTop = 0;
+        }
+    </script>
+
+    <!-- Firebase Script -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+        import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
+
+        // Same Database Config as main web!
+        const firebaseConfig = {
+            apiKey: "AIzaSyAsv4wxmihP1K6h8fh49jUzHJ4Mx2e-iRQ",
+            authDomain: "my-systam.firebaseapp.com",
+            databaseURL: "https://my-systam-default-rtdb.firebaseio.com",
+            projectId: "my-systam",
+            storageBucket: "my-systam.firebasestorage.app",
+            messagingSenderId: "872309360360",
+            appId: "1:872309360360:web:6f48040a6812f85422eb5d"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        const formatCurrency = (val) => {
+            return parseFloat(val).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        };
+
+        const timeAgo = (dateStr) => {
+            if (!dateStr) return '';
+            const date = new Date(dateStr);
+            const now = new Date();
+            const diffMs = now - date;
+            const diffDays = Math.floor(diffMs / 86400000);
+
+            if (diffDays === 0) return 'Today';
+            if (diffDays === 1) return 'Yesterday';
+            return date.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
+        };
+
+        // Render IOS-styled Rows inside frosted glass panel
+        const renderList = (containerElement, txArray) => {
+            containerElement.innerHTML = '';
+
+            if (!txArray || txArray.length === 0) {
+                containerElement.innerHTML = `<div class="py-12 text-center text-gray-500 text-[15px]">No transactions available.</div>`;
+                return;
+            }
+
+            txArray.forEach(tx => {
+                const isIncome = tx.type === 'income';
+                const textColorLight = isIncome ? 'text-[#248A3D]' : 'text-[#B3261E]'; // light mode bold colors
+                const textColorDark = isIncome ? 'dark:text-[#30D158]' : 'dark:text-[#FF453A]'; // dark mode glowing colors
+
+                const iconBgLight = isIncome ? 'bg-[#30D158]/20' : 'bg-[#FF453A]/20';
+                const iconBgDark = isIncome ? 'dark:bg-[#30D158]/20' : 'dark:bg-[#FF453A]/20';
+
+                const iconColorLight = isIncome ? 'text-[#248A3D]' : 'text-[#B3261E]';
+                const iconColorDark = isIncome ? 'dark:text-[#30D158]' : 'dark:text-[#FF453A]';
+
+                const prefix = isIncome ? '+' : '-';
+
+                containerElement.innerHTML += `
+                    <li class="flex items-center justify-between p-4 active:bg-gray-100 dark:active:bg-gray-800 transition-colors cursor-pointer">
+                        <div class="flex items-center gap-3 overflow-hidden">
+                            <div class="w-11 h-11 rounded-2xl ${iconBgLight} ${iconBgDark} flex items-center justify-center shrink-0">
+                                <i class="ph ${isIncome ? 'ph-arrow-down-left' : 'ph-arrow-up-right'} text-[22px] font-bold ${iconColorLight} ${iconColorDark}"></i>
+                            </div>
+                            <div class="flex flex-col overflow-hidden">
+                                <span class="text-gray-900 dark:text-white font-semibold text-[16px] truncate leading-tight mb-0.5" style="max-width: 140px;">
+                                    ${tx.description || 'System Update'}
+                                </span>
+                                <span class="text-[12px] font-medium text-gray-500 dark:text-gray-400 uppercase tracking-widest leading-tight">
+                                    ${timeAgo(tx.date)}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="flex flex-col items-end shrink-0 pl-2">
+                            <span class="font-bold text-[16px] ${textColorLight} ${textColorDark} tracking-tight">
+                                ${prefix}Rs ${formatCurrency(tx.amount)}
+                            </span>
+                        </div>
+                    </li>
+                `;
+            });
+        };
+
+        const uiIncome = document.getElementById('ui-total-income');
+        const uiExpense = document.getElementById('ui-total-expense');
+        const uiBalance = document.getElementById('ui-net-balance');
+        const loader = document.getElementById('loader');
+        const uiLastUpdated = document.getElementById('ui-last-updated');
+
+        const uiAdminList = document.getElementById('admin-tx-list');
+        const uiBillingList = document.getElementById('billing-tx-list');
+
+        let rawAdminTx = [];
+        let rawBillingTx = [];
+
+        const adminMonthFilter = document.getElementById('admin-month-filter');
+        const billingMonthFilter = document.getElementById('billing-month-filter');
+        const chartMonthFilter = document.getElementById('chart-month-filter');
+
+        const dashMonthFilter = document.getElementById('dashboard-month-filter');
+
+        const now = new Date();
+        const currentMonthVal = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+        adminMonthFilter.value = currentMonthVal;
+        billingMonthFilter.value = currentMonthVal;
+        chartMonthFilter.value = currentMonthVal;
+        dashMonthFilter.value = currentMonthVal;
+
+
+        const renderFilteredList = (containerElement, txArray, monthVal) => {
+            if (!txArray || txArray.length === 0) {
+                renderList(containerElement, []);
+                return;
+            }
+            if (!monthVal) {
+                renderList(containerElement, txArray);
+                return;
+            }
+            const filtered = txArray.filter(tx => {
+                if (!tx.date) return false;
+                return tx.date.startsWith(monthVal);
+            });
+            renderList(containerElement, filtered);
+        };
+
+        const updateMonthlySummary = () => {
+            const monthVal = dashMonthFilter.value;
+            let mIncome = 0;
+            let mExpense = 0;
+
+            const process = (tx) => {
+                if (!tx.date || !tx.amount) return;
+                if (tx.date.startsWith(monthVal)) {
+                    if (tx.type === 'income') mIncome += parseFloat(tx.amount) || 0;
+                    else if (tx.type === 'expense') mExpense += parseFloat(tx.amount) || 0;
+                }
+            };
+
+            (rawAdminTx || []).forEach(process);
+            (rawBillingTx || []).forEach(process);
+
+            document.getElementById('ui-monthly-income').innerText = 'Rs. ' + formatCurrency(mIncome);
+            document.getElementById('ui-monthly-expense').innerText = 'Rs. ' + formatCurrency(mExpense);
+            document.getElementById('ui-monthly-balance').innerText = 'Rs. ' + formatCurrency(mIncome - mExpense);
+        };
+
+        dashMonthFilter.addEventListener('change', updateMonthlySummary);
+
+        adminMonthFilter.addEventListener('change', () => {
+            renderFilteredList(uiAdminList, rawAdminTx, adminMonthFilter.value);
+        });
+
+        billingMonthFilter.addEventListener('change', () => {
+            renderFilteredList(uiBillingList, rawBillingTx, billingMonthFilter.value);
+        });
+
+
+        chartMonthFilter.addEventListener('change', () => {
+            renderMobileChart(rawAdminTx, rawBillingTx);
+        });
+
+        window.mobileChartInstance = null;
+        const renderMobileChart = (txArray, billingArray) => {
+            const ctx = document.getElementById('incomeExpenseChart');
+            if (!ctx) return;
+            
+            const map = {};
+            const filterMonth = chartMonthFilter.value;
+
+            const processTx = (tx) => {
+                if (!tx.date || !tx.amount) return;
+                
+                if (filterMonth && !tx.date.startsWith(filterMonth)) return;
+
+                const parts = tx.date.split('-');
+                if (parts.length < 3) return;
+
+                const dayLabel = filterMonth ? parts[2] : `${parts[1]}/${parts[2]}`;
+
+                if (!map[dayLabel]) map[dayLabel] = { income: 0, expense: 0 };
+                
+                if (tx.type === 'income') {
+                    map[dayLabel].income += parseFloat(tx.amount) || 0;
+                } else if (tx.type === 'expense') {
+                    map[dayLabel].expense += parseFloat(tx.amount) || 0;
+                }
+            };
+            
+            (txArray || []).forEach(processTx);
+            (billingArray || []).forEach(processTx);
+            
+            const labels = Object.keys(map).sort();
+            const incomeData = labels.map(l => map[l].income);
+            const expenseData = labels.map(l => map[l].expense);
+            
+            const data = {
+                labels: labels,
+                datasets: [
+                    {
+                        label: 'Income',
+                        data: incomeData,
+                        borderColor: '#30D158',
+                        backgroundColor: 'rgba(48, 209, 88, 0.1)',
+                        borderWidth: 3,
+                        pointBackgroundColor: '#30D158',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2,
+                        pointRadius: 4,
+                        fill: true,
+                        tension: 0.4
+                    },
+                    {
+                        label: 'Expense',
+                        data: expenseData,
+                        borderColor: '#FF453A',
+                        backgroundColor: 'rgba(255, 69, 58, 0.1)',
+                        borderWidth: 3,
+                        pointBackgroundColor: '#FF453A',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2,
+                        pointRadius: 4,
+                        fill: true,
+                        tension: 0.4
+                    }
+                ]
+            };
+            
+            const isDark = document.documentElement.classList.contains('dark');
+            const labelColor = isDark ? '#fff' : '#000';
+            const tickColor = isDark ? '#aaa' : '#555';
+            const gridColor = isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)';
+
+            if (window.mobileChartInstance) {
+                window.mobileChartInstance.data = data;
+                window.mobileChartInstance.options.plugins.legend.labels.color = labelColor;
+                window.mobileChartInstance.options.scales.x.ticks.color = tickColor;
+                window.mobileChartInstance.options.scales.y.ticks.color = tickColor;
+                window.mobileChartInstance.options.scales.x.grid.color = gridColor;
+                window.mobileChartInstance.options.scales.y.grid.color = gridColor;
+                window.mobileChartInstance.update();
+            } else {
+                window.mobileChartInstance = new Chart(ctx.getContext('2d'), {
+                    type: 'line',
+                    data: data,
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                labels: { color: labelColor, font: { family: 'Inter', size: 12 } }
+                            }
+                        },
+                        scales: {
+                            x: { 
+                                ticks: { color: tickColor, font: { family: 'Inter', size: 10 } },
+                                grid: { display: false }
+                            },
+                            y: { 
+                                beginAtZero: true,
+                                ticks: { color: tickColor, font: { family: 'Inter', size: 10 } },
+                                grid: { color: gridColor }
+                            }
+                        }
+                    }
+                });
+            }
+        };
+
+        const syncRef = ref(db, 'fin_tracker');
+
+        // --- Local Cache Logic ---
+        const CACHE_KEY = 'fintrack_mobile_cache';
+        const loadCache = () => {
+            const cached = localStorage.getItem(CACHE_KEY);
+            if (cached) {
+                try {
+                    const data = JSON.parse(cached);
+                    applyDataToUI(data);
+                    console.log("Loaded from cache");
+                } catch(e) { console.error("Cache error", e); }
+            }
+        };
+
+        const applyDataToUI = (data) => {
+            if (!data) return;
+            
+            uiIncome.innerText = 'Rs. ' + formatCurrency(data.totalIncome || 0);
+            uiExpense.innerText = 'Rs. ' + formatCurrency(data.totalExpense || 0);
+            uiBalance.innerText = formatCurrency(data.netBalance || 0);
+
+            if (data.lastUpdated) {
+                const time = new Date(data.lastUpdated);
+                uiLastUpdated.innerText = "Sync: " + time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            }
+
+            rawAdminTx = data.recentTransactions || [];
+            rawBillingTx = data.recentBillingTx || [];
+
+            // Render both lists based on current filter
+            renderFilteredList(uiAdminList, rawAdminTx, adminMonthFilter.value);
+            renderFilteredList(uiBillingList, rawBillingTx, billingMonthFilter.value);
+            
+            // Update Dashboard Monthly Summary
+            updateMonthlySummary();
+
+            // Render Chart
+            renderMobileChart(rawAdminTx, rawBillingTx);
+        };
+
+        // Load cache immediately
+        loadCache();
+
+        onValue(syncRef, (snapshot) => {
+            // Hide loader on first data
+            loader.style.opacity = '0';
+            setTimeout(() => loader.style.display = 'none', 300);
+
+            const data = snapshot.val();
+
+            if (data) {
+                // Trigger iOS Push Notifications for new data (only if cache was already loaded)
+                if (localStorage.getItem(CACHE_KEY)) {
+                    if (rawAdminTx && rawAdminTx.length > 0 && data.recentTransactions && data.recentTransactions.length > 0) {
+                        const newTx = data.recentTransactions[0];
+                        const oldTx = rawAdminTx[0];
+                        if (newTx && oldTx && newTx.id !== oldTx.id) {
+                            const isIncome = newTx.type === 'income';
+                            const title = isIncome ? '💳 CREDIT ALERT' : '💳 DEBIT ALERT';
+                            const bodyText = isIncome 
+                                ? `LKR ${formatCurrency(newTx.amount)} was credited to your system.\nAvl Bal: LKR ${formatCurrency(data.netBalance)}\nRef: ${newTx.description || 'System Update'}`
+                                : `LKR ${formatCurrency(newTx.amount)} was debited from your system.\nAvl Bal: LKR ${formatCurrency(data.netBalance)}\nRef: ${newTx.description || 'System Update'}`;
+                            
+                            window.sendMobileNotification(title, bodyText);
+                        }
+                    }
+                    if (rawBillingTx && rawBillingTx.length > 0 && data.recentBillingTx && data.recentBillingTx.length > 0) {
+                        const newBill = data.recentBillingTx[0];
+                        const oldBill = rawBillingTx[0];
+                        if (newBill && oldBill && newBill.id !== oldBill.id) {
+                            window.sendMobileNotification(
+                                '📄 INVOICE GENERATED', 
+                                `Amount: LKR ${formatCurrency(newBill.amount)}\nAvl Bal: LKR ${formatCurrency(data.netBalance)}\nRef: ${newBill.description || 'System Update'}`
+                            );
+                        }
+                    }
+                }
+
+                // Apply to UI
+                applyDataToUI(data);
+                
+                // Save to Cache
+                localStorage.setItem(CACHE_KEY, JSON.stringify(data));
+                
+                uiLastUpdated.classList.remove('text-red-500');
+                uiLastUpdated.innerText = "Sync: Live";
+            } else {
+                // If NO data at all in Firebase
+                if (!localStorage.getItem(CACHE_KEY)) {
+                    uiAdminList.innerHTML = `<div class="py-12 text-center text-gray-500 text-[15px]">System not synced yet.</div>`;
+                    uiBillingList.innerHTML = `<div class="py-12 text-center text-gray-500 text-[15px]">System not synced yet.</div>`;
+                }
+            }
+        }, (error) => {
+            console.error("Firebase Read Error", error);
+            uiLastUpdated.innerText = "Sync: Offline";
+            uiLastUpdated.classList.add('text-red-500');
+            
+            // Still hide loader if we have cache
+            if (localStorage.getItem(CACHE_KEY)) {
+                loader.style.opacity = '0';
+                setTimeout(() => loader.style.display = 'none', 300);
+            } else {
+                loader.innerHTML = `<div class="text-[#FF453A] font-bold text-[17px]">Network Error</div><p class="text-[15px] text-gray-600 dark:text-gray-400 mt-2">Check internet connection.</p>`;
+            }
+        });
+    </script>
+</body>
+
+</html>

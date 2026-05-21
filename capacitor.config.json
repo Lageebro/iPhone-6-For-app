@@ -1,0 +1,6 @@
+{
+  "appId": "com.lagedash.fintrack",
+  "appName": "FinTrack",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
